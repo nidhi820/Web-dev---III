@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Connect Chat</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            padding: 30px;
+        }
+
+        .chat-box {
+            background: white;
+            padding: 20px;
+            width: 400px;
+            border-radius: 10px;
+        }
+
+        #messages {
+            height: 250px;
+            overflow-y: auto;
+            border: 1px solid gray;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-box">
+
+    <h2>Secure Connect Chat</h2>
+
+    <input id="username" placeholder="Enter your name">
+
+    <input id="room" placeholder="Room name" value="general">
+
+    <button onclick="joinRoom()">Join Room</button>
+
+    <div id="messages"></div>
+
+    <input id="message" placeholder="Enter message">
+
+    <button onclick="sendMessage()">Send</button>
+
+</div>
+
+<script>
+    const socket = io("http://localhost:5000");
+
+    function joinRoom() {
+        const room = document.getElementById("room").value;
+
+        socket.emit("joinRoom", room);
+
+        alert("Joined room: " + room);
+    }
+
+    function sendMessage() {
+        const username = document.getElementById("username").value;
+        const room = document.getElementById("room").value;
+        const message = document.getElementById("message").value;
+
+        socket.emit("chatMessage", {
+            username: username,
+            room: room,
+            message: message
+        });
+
+        document.getElementById("message").value = "";
+    }
+
+    socket.on("chatMessage", function(data) {
+        const messages = document.getElementById("messages");
+
+        messages.innerHTML +=
+            "<p><b>" + data.username + ":</b> " + data.message + "</p>";
+
+        messages.scrollTop = messages.scrollHeight;
+    });
+</script>
+
+</body>
+</html>
